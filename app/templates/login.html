@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel narrow">
+  <h3 class="mb-3">Вход в систему</h3>
+  <form method="post">{{ csrf_field(csrf) }}
+    {{ field('email', 'Email', '', 'email', true) }}
+    {{ field('password', 'Пароль', '', 'password', true) }}
+    <button class="btn btn-primary w-100">Войти</button>
+  </form>
+  <p class="mt-3 mb-0">Нет аккаунта? <a href="/register">Зарегистрируйтесь</a></p>
+</div>
+{% endblock %}

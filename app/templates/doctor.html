@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Кабинет врача</h2>
+<p class="text-muted">{{ doctor.full_name }} · {{ doctor.specialization }} · кабинет {{ doctor.cabinet or '—' }}</p>
+<form class="d-flex flex-wrap gap-2 mb-3" method="get">
+  <input class="form-control w-auto" type="date" name="date" value="{{ day }}">
+  <button class="btn btn-primary" name="scope" value="day">Показать день</button>
+  <a class="btn btn-outline-primary" href="/doctor?scope=upcoming">Предстоящие</a>
+  <a class="btn btn-outline-secondary" href="/doctor?scope=all">Все</a>
+</form>
+<div class="panel table-responsive"><table class="table align-middle mb-0">
+  <tr><th>Дата и время</th><th>Пациент</th><th>Жалобы</th><th>Статус</th><th></th></tr>
+  {% for a in rows %}
+  <tr><td>{{ a.date|ru_date }} {{ a.time }}</td><td>{{ a.patient_name }}<br><small class="text-muted">{{ a.patient_phone }}</small></td>
+    <td>{{ a.reason or '—' }}</td><td>{{ badge(a.status) }}</td>
+    <td class="text-end"><a class="btn btn-sm btn-primary" href="/doctor/appointments/{{ a.id }}">Открыть приём</a></td></tr>
+  {% else %}<tr><td colspan="5" class="text-muted">Записей нет.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

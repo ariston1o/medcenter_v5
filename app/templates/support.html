@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ 'Панель обращений' if user.role == 'admin' else 'Техническая поддержка' }}</h2>
+{% if user.role != 'admin' %}<div class="panel mb-4"><form method="post">{{ csrf_field(csrf) }}
+  {{ field('subject', 'Тема', '', required=true) }}
+  <label class="form-label" for="body">Опишите проблему</label><textarea class="form-control mb-3" name="body" id="body" maxlength="2000" required></textarea>
+  <button class="btn btn-primary">Отправить</button></form></div>{% endif %}
+<div class="panel table-responsive"><table class="table align-middle mb-0">
+  <tr><th>№</th><th>Тема</th>{% if user.role == 'admin' %}<th>От кого</th>{% endif %}<th>Статус</th><th></th></tr>
+  {% for t in rows %}<tr><td>{{ t.id }}</td><td>{{ t.subject }}</td>{% if user.role == 'admin' %}<td>{{ t.full_name }}<br><small>{{ ROLES[t.role] }}</small></td>{% endif %}
+    <td><span class="badge text-bg-{{ TICKETS[t.status][1] }}">{{ TICKETS[t.status][0] }}</span></td><td><a href="/support/{{ t.id }}">Открыть</a></td></tr>
+  {% else %}<tr><td colspan="5" class="text-muted">Обращений нет.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

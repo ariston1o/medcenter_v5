@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Расписание врачей на неделю</h2>
+<p class="text-muted"><span class="dot free"></span>есть свободное время <span class="dot busy ms-3"></span>мест нет <span class="dot past ms-3"></span>нет приёма</p>
+<div class="panel table-responsive"><table class="table align-middle text-center mb-0">
+  <tr><th class="text-start">Врач</th>{% for h in headers %}<th>{{ h }}</th>{% endfor %}</tr>
+  {% for d, cells in rows %}
+  <tr><td class="text-start text-nowrap"><img class="avatar mini me-2" src="/static/img/doctors/{{ d.photo }}" alt="">{{ d.full_name }}<br><small class="text-muted">{{ d.department }} · {{ d.start_time }}–{{ d.end_time }}</small></td>
+    {% for day, works, free in cells %}<td>
+      {% if free %}<a class="slot free" href="/doctors/{{ d.id }}?date={{ day }}">{{ free }}<small>мест</small></a>
+      {% elif works %}<span class="slot busy">0<small>мест</small></span>
+      {% else %}<span class="text-muted">—</span>{% endif %}</td>{% endfor %}
+  </tr>
+  {% endfor %}
+</table></div>
+{% endblock %}

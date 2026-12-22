@@ -1,0 +1,65 @@
+{% from "macros.html" import csrf_field, badge, field, schedule_fields, slot_picker %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}МедЦентр{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/static/css/style.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="/">🏥 МедЦентр</a>
+    <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#menu" aria-label="Меню"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav me-auto">
+        <li><a class="nav-link" href="/">Врачи</a></li>
+        <li><a class="nav-link" href="/schedule">Расписание</a></li>
+        {% if user and user.role == 'patient' %}<li><a class="nav-link" href="/patient">Мои записи</a></li><li><a class="nav-link" href="/patient/data">Мои данные</a></li>{% endif %}
+        {% if user and user.role == 'doctor' %}
+          <li><a class="nav-link" href="/doctor">Мои приёмы</a></li>
+          <li><a class="nav-link" href="/doctor/schedule">Мой график</a></li>
+        {% endif %}
+        {% if user and user.role == 'admin' %}
+          <li><a class="nav-link" href="/admin">Панель</a></li>
+          <li><a class="nav-link" href="/admin/appointments">Все записи</a></li>
+          <li><a class="nav-link" href="/admin/users">Пользователи и врачи</a></li>
+        {% endif %}
+        {% if user %}<li><a class="nav-link" href="/support">{{ 'Обращения' if user.role == 'admin' else 'Техподдержка' }}</a></li>{% endif %}
+      </ul>
+      {% if user %}<a class="nav-link text-white me-3" href="/notifications" title="Уведомления">🔔 <span class="badge text-bg-danger {{ '' if unread else 'd-none' }}" id="unread">{{ unread }}</span></a>{% endif %}
+      {% if user %}
+        <a class="nav-link text-white me-3" href="/profile">{{ user.full_name }} · {{ ROLES[user.role] }}</a>
+        <form method="post" action="/logout">{{ csrf_field(csrf) }}<button class="btn btn-outline-light btn-sm">Выйти</button></form>
+      {% else %}
+        <a class="btn btn-outline-light btn-sm me-2" href="/login">Вход</a>
+        <a class="btn btn-light btn-sm text-primary fw-bold" href="/register">Регистрация</a>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+<main class="container my-4">
+  {% if flash %}<div class="alert alert-{{ flash[1] }}">{{ flash[0] }}</div>{% endif %}
+  {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="text-center text-muted py-4 border-top mt-5">&copy; 2026 Курсовой проект — Медицинский центр</footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+document.querySelectorAll('[data-count]').forEach(el => {
+  let n = 0;
+  const timer = setInterval(() => { el.textContent = ++n; if (n >= +el.dataset.count) clearInterval(timer); }, 60);
+});
+{% if user %}setInterval(async () => {
+  const res = await fetch('/api/unread');
+  if (!res.ok) return;
+  const {count} = await res.json();
+  const badge = document.getElementById('unread');
+  badge.textContent = count;
+  badge.classList.toggle('d-none', !count);
+}, 5000);{% endif %}
+</script>
+</body>
+</html>

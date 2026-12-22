@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="hero p-4 p-lg-5 mb-4">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-7">
+      <h1 class="fw-bold display-6">Система онлайн-записи к врачу</h1>
+      <p class="fs-5 mb-4">Выберите отделение, специалиста и свободное время.</p>
+      <form class="row g-2" method="get">
+        <div class="col-md-9"><input class="form-control" name="q" value="{{ q }}" placeholder="ФИО, специальность или отделение"></div>
+        <div class="col-md-3"><button class="btn btn-light w-100 fw-bold">Найти</button></div>
+      </form>
+      <div class="d-flex gap-4 mt-4"><div><div class="num" data-count="{{ total }}">{{ total }}</div>врачей</div>
+        <div><div class="num" data-count="{{ departments|length }}">{{ departments|length }}</div>отделений</div></div>
+    </div>
+    <div class="col-lg-5 d-none d-lg-block"><img class="img-fluid float" src="/static/img/clinic.svg" alt="Здание медцентра"></div>
+  </div>
+</div>
+
+<div class="panel mb-4">
+  <h5>🧭 К какому врачу обратиться?</h5>
+  <div class="d-flex flex-wrap gap-2">
+    {% for label, name in [('Температура, кашель', 'Терапия'), ('Боль в сердце, давление', 'Кардиология'), ('Головная боль', 'Неврология'), ('Заболел ребёнок', 'Педиатрия'), ('Травма, ушиб', 'Хирургия'), ('Ухудшилось зрение', 'Офтальмология'), ('Болит зуб', 'Стоматология')] %}
+    {% for x in departments if x.name == name %}<a class="btn btn-sm btn-outline-primary rounded-pill" href="/?dep={{ x.id }}#doctors">{{ label }}</a>{% endfor %}
+    {% endfor %}
+  </div>
+  <small class="text-muted d-block mt-2">Это подсказка, а не диагноз. При острой боли или угрозе жизни звоните 103.</small>
+</div>
+
+<h2 class="mb-3">Отделения</h2>
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3 mb-5">
+  {% for x in shown %}
+  <div class="col"><a class="card-link" href="/?dep={{ x.id }}#doctors"><div class="panel lift h-100 p-0 overflow-hidden {{ 'selected' if dep == x.id|string }}">
+    <img class="w-100" src="/static/img/dep/{{ x.image }}" alt="">
+    <div class="p-3"><h5>{{ x.name }}</h5><p class="small text-muted mb-1">{{ x.description }}</p><small>{{ x.floor }} этаж · врачей: {{ counts[x.id] }}</small></div>
+  </div></a></div>
+  {% endfor %}
+  <div class="col"><a class="card-link" href="/#doctors"><div class="panel lift h-100 d-flex align-items-center justify-content-center fs-5">Все врачи →</div></a></div>
+</div>
+
+<h2 class="mb-3" id="doctors">Наши специалисты</h2>
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+  {% for d in doctors %}
+  <div class="col"><div class="panel lift h-100 d-flex flex-column text-center">
+    <img class="avatar mx-auto mb-3" src="/static/img/doctors/{{ d.photo }}" alt="">
+    <h5 class="text-primary">{{ d.full_name }}</h5>
+    <div><span class="badge text-bg-secondary">{{ d.specialization }}</span>{% if d.rating %} <span class="badge text-bg-warning">★ {{ d.rating }}</span>{% endif %}</div>
+    <p class="small mt-2 mb-0">{{ d.position }}<br>Категория: {{ d.category or '—' }}</p>
+    <p class="text-muted my-2">Стаж: {{ d.experience }} лет · Кабинет {{ d.cabinet or '—' }}</p>
+    <p class="small">{% set n = nearest[d.id] %}{% if n %}<span class="dot free"></span>Ближайшее время: <b>{{ n[0]|ru_date }} {{ n[1] }}</b>{% else %}<span class="dot busy"></span>Свободного времени нет{% endif %}</p>
+    <a class="btn btn-outline-primary rounded-pill mt-auto" href="/doctors/{{ d.id }}">Записаться на приём</a>
+  </div></div>
+  {% else %}<p class="text-muted">Врачи не найдены.</p>
+  {% endfor %}
+</div>
+{% endblock %}

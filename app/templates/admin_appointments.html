@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3"><h2>Все записи</h2><div>
+  <a class="btn btn-outline-success" href="/admin/appointments.csv?{{ query_string }}">Скачать CSV</a>
+  <a class="btn btn-primary" href="/admin/appointments/new">+ Создать запись</a></div></div>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-3"><input class="form-control" name="q" value="{{ f.q }}" placeholder="Пациент или ИИН"></div>
+  <div class="col-md-3"><select class="form-select" name="doctor"><option value="">Все врачи</option>
+    {% for d in doctors %}<option value="{{ d.id }}" {% if f.doctor == d.id|string %}selected{% endif %}>{{ d.full_name }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><select class="form-select" name="status"><option value="">Все статусы</option>
+    {% for key, s in STATUSES.items() %}<option value="{{ key }}" {% if f.status == key %}selected{% endif %}>{{ s[0] }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><input class="form-control" type="date" name="date" value="{{ f.date }}"></div>
+  <div class="col-md-2 d-flex gap-2"><button class="btn btn-primary">Найти</button><a class="btn btn-link" href="/admin/appointments">Сброс</a></div>
+</form>
+<div class="panel table-responsive"><table class="table align-middle mb-0">
+  <tr><th>№</th><th>Дата и время</th><th>Пациент</th><th>Врач</th><th>Статус</th><th></th></tr>
+  {% for a in rows %}
+  <tr><td>{{ a.id }}</td><td>{{ a.date|ru_date }} {{ a.time }}</td><td>{{ a.patient_name }}<br><small class="text-muted">{{ a.patient_iin }}</small></td>
+    <td>{{ a.doctor_name }}<br><small class="text-muted">{{ a.specialization }}</small></td><td>{{ badge(a.status) }}</td>
+    <td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-primary" href="/admin/appointments/{{ a.id }}">Изменить</a>
+      <form class="d-inline" method="post" action="/admin/appointments/{{ a.id }}/delete" onsubmit="return confirm('Удалить запись безвозвратно?')">{{ csrf_field(csrf) }}<button class="btn btn-sm btn-outline-danger">Удалить</button></form></td></tr>
+  {% else %}<tr><td colspan="6" class="text-muted">Записи не найдены.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

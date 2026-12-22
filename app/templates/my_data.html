@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Мои данные</h2>
+<div class="row g-3 mb-4">
+  <div class="col-lg-6"><div class="panel h-100"><h5>Личные сведения</h5>
+    <p>{{ user.full_name }}<br>ИИН: {{ user.iin or '—' }}<br>Дата рождения: {{ user.birth_date|ru_date }}<br>Телефон: {{ user.phone or '—' }}</p>
+    <h5>Прикрепление и здоровье</h5>
+    <p class="mb-0">Больница прикрепления: {{ info.clinic or '—' }}<br>Страхование: {{ info.insurance or '—' }}<br>Группа крови: {{ info.blood_group or '—' }}</p></div></div>
+  <div class="col-lg-6"><div class="panel h-100"><form method="post">{{ csrf_field(csrf) }}
+    {{ field('address', 'Адрес прописки', info.address) }}{{ field('allergies', 'Аллергии', info.allergies) }}
+    <button class="btn btn-primary">Сохранить</button></form></div></div>
+</div>
+<ul class="nav nav-pills mb-3">
+  {% for key, label in KINDS.items() %}<li><button class="nav-link {{ 'active' if loop.first }}" data-bs-toggle="pill" data-bs-target="#{{ key }}">{{ label }}</button></li>{% endfor %}
+  <li><button class="nav-link" data-bs-toggle="pill" data-bs-target="#visits">Приёмы</button></li>
+</ul>
+<div class="tab-content">
+  {% for key, label in KINDS.items() %}<div class="tab-pane {{ 'show active' if loop.first }}" id="{{ key }}">
+    {% for r in records if r.kind == key %}<div class="panel mb-2"><strong>{{ r.title }}</strong> <small class="text-muted">{{ r.date|ru_date }} · {{ r.author or '—' }}</small>
+      <div class="pre">{{ r.content }}</div>{% if r.valid_to %}<small>Действует до {{ r.valid_to|ru_date }}</small><br>{% endif %}<a href="/records/{{ r.id }}">Открыть / печать</a></div>
+    {% else %}<p class="text-muted">Пока нет документов.</p>{% endfor %}
+  </div>{% endfor %}
+  <div class="tab-pane" id="visits">{% for a in visits %}<div class="panel mb-2">{{ a.date|ru_date }} {{ a.time }} — {{ a.doctor_name }} ({{ a.specialization }}) {{ badge(a.status) }}</div>
+    {% else %}<p class="text-muted">Приёмов нет.</p>{% endfor %}</div>
+</div>
+{% endblock %}

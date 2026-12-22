@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel narrow ticket">
+  <p class="text-danger fw-bold text-center">УЧЕБНЫЙ ОБРАЗЕЦ — НЕ ЯВЛЯЕТСЯ ДОКУМЕНТОМ</p>
+  <h4>{{ r.title }}</h4><p>{{ KINDS[r.kind] }} · {{ r.date|ru_date }}</p>
+  <p>Пациент: {{ user.full_name }}<br>Врач: {{ r.author or '—' }}</p>
+  <div class="pre">{{ r.content }}</div>
+  <button class="btn btn-primary mt-3 d-print-none" onclick="print()">Распечатать / PDF</button>
+</div>
+{% endblock %}

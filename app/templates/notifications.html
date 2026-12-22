@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Уведомления</h2>
+{% for n in rows %}<div class="panel mb-2 {{ 'border-start border-4 border-primary' if not n.is_read }}">
+  <small class="text-muted">{{ n.created_at }}</small><div>{{ n.text }}</div>{% if n.link %}<a href="{{ n.link }}">Открыть</a>{% endif %}</div>
+{% else %}<p class="text-muted">Уведомлений пока нет.</p>{% endfor %}
+{% endblock %}

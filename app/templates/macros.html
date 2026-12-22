@@ -1,0 +1,47 @@
+{% macro csrf_field(token) %}<input type="hidden" name="csrf" value="{{ token }}">{% endmacro %}
+
+{% macro badge(status) %}<span class="badge text-bg-{{ STATUSES[status][1] }}">{{ STATUSES[status][0] }}</span>{% endmacro %}
+
+{% macro field(name, label, value='', type='text', required=false) %}
+<label class="form-label" for="{{ name }}">{{ label }}</label>
+<input class="form-control mb-3" type="{{ type }}" id="{{ name }}" name="{{ name }}" value="{{ value or '' }}" {% if required %}required{% endif %}>
+{% endmacro %}
+
+{% macro schedule_fields(d) %}
+<div class="mb-3"><div class="form-label">Рабочие дни</div>
+  {% for day in WEEKDAYS %}
+  <div class="form-check form-check-inline">
+    <input class="form-check-input" type="checkbox" name="day{{ loop.index0 }}" id="day{{ loop.index0 }}"
+      {% if loop.index0|string in (d.work_days or '').split(',') %}checked{% endif %}>
+    <label class="form-check-label" for="day{{ loop.index0 }}">{{ day }}</label>
+  </div>
+  {% endfor %}
+</div>
+<div class="row">
+  <div class="col-md-4">{{ field('start_time', 'Начало приёма', d.start_time, 'time', true) }}</div>
+  <div class="col-md-4">{{ field('end_time', 'Конец приёма', d.end_time, 'time', true) }}</div>
+  <div class="col-md-4"><label class="form-label" for="slot_minutes">Длительность, мин</label>
+    <select class="form-select mb-3" name="slot_minutes" id="slot_minutes">
+      {% for m in [15, 20, 30, 45, 60] %}<option {% if m|string == d.slot_minutes|string %}selected{% endif %}>{{ m }}</option>{% endfor %}
+    </select></div>
+</div>
+{% endmacro %}
+
+{% macro slot_picker(days, day, slots, base_url) %}
+<div class="d-flex flex-wrap gap-2 mb-3">
+  {% for value, label in days %}
+  <a class="btn btn-sm {{ 'btn-primary' if value == day else 'btn-outline-secondary' }}" href="{{ base_url }}?date={{ value }}">{{ label }}</a>
+  {% endfor %}
+</div>
+{% if slots %}
+<div class="small mb-2"><span class="dot free"></span>Свободно: <b>{{ slots|selectattr(1, 'equalto', 'free')|list|length }}</b>
+  <span class="dot busy ms-3"></span>Занято: <b>{{ slots|selectattr(1, 'equalto', 'busy')|list|length }}</b>
+  <span class="dot past ms-3"></span>Время прошло</div>
+<div class="slots mb-3">
+  {% for time, state in slots %}
+  <input type="radio" class="btn-check" name="time" id="t{{ loop.index }}" value="{{ time }}" required {% if state != 'free' %}disabled{% endif %}>
+  <label class="slot {{ state }}" for="t{{ loop.index }}" data-time="{{ time }}">{{ time }}<small>{{ {'free': 'свободно', 'busy': 'занято', 'past': 'прошло'}[state] }}</small></label>
+  {% endfor %}
+</div>
+{% else %}<p class="text-muted">В этот день врач не принимает. Выберите другую дату.</p>{% endif %}
+{% endmacro %}

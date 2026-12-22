@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel text-center"><h1>{{ code }}</h1><p>{{ message }}</p>
+<a class="btn btn-primary" href="{{ '/login' if code == 401 else '/' }}">{{ 'Войти' if code == 401 else 'На главную' }}</a></div>
+{% endblock %}

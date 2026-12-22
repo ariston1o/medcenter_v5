@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel">
+  <h3>Перенос записи</h3>
+  <p>{{ a.doctor_name }}, сейчас: {{ a.date|ru_date }} {{ a.time }}</p>
+  <form method="post">{{ csrf_field(csrf) }}<input type="hidden" name="date" value="{{ day }}">
+    {{ slot_picker(days, day, slots, '/patient/appointments/' ~ a.id ~ '/move') }}
+    {% if slots|selectattr(1, 'equalto', 'free')|list %}<button class="btn btn-primary">Перенести</button>{% endif %}
+    <a class="btn btn-link" href="/patient">Назад</a>
+  </form>
+</div>
+{% endblock %}

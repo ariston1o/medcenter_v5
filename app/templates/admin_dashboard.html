@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-3">Панель администратора</h2>
+<div class="row g-3 mb-4">
+  {% for label, n in stats.items() %}<div class="col-6 col-lg-3"><div class="panel text-center"><div class="display-6 text-primary">{{ n }}</div>{{ label }}</div></div>{% endfor %}
+</div>
+<div class="row g-4 mb-4">
+  <div class="col-lg-5"><div class="panel h-100"><h5>Записи по статусам</h5>
+    {% for key in STATUSES %}<a class="d-flex justify-content-between py-1 text-decoration-none" href="/admin/appointments?status={{ key }}">{{ badge(key) }}<strong>{{ by_status.get(key, 0) }}</strong></a>{% endfor %}
+  </div></div>
+  <div class="col-lg-7"><div class="panel h-100"><h5>Загрузка врачей (без отменённых)</h5>
+    <table class="table mb-0">{% for r in load %}<tr><td>{{ r.full_name }}</td><td>{{ r.specialization }}</td><td class="text-end">{{ r.n }}</td></tr>{% endfor %}</table>
+  </div></div>
+</div>
+<h4>Последние записи</h4>
+<div class="panel table-responsive"><table class="table mb-0">
+  <tr><th>Дата и время</th><th>Пациент</th><th>Врач</th><th>Статус</th><th></th></tr>
+  {% for a in latest %}<tr><td>{{ a.date|ru_date }} {{ a.time }}</td><td>{{ a.patient_name }}</td><td>{{ a.doctor_name }}</td><td>{{ badge(a.status) }}</td>
+    <td><a href="/admin/appointments/{{ a.id }}">Изменить</a></td></tr>{% endfor %}
+</table></div>
+{% endblock %}

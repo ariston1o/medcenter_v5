@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel">
+  <h3 class="mb-3">{{ 'Редактирование' if u.id else 'Новый пользователь' }}{% if u.role == 'doctor' %}: врач{% endif %}</h3>
+  <form method="post">{{ csrf_field(csrf) }}
+    {% if u.id %}<p>Роль: <strong>{{ ROLES[u.role] }}</strong></p>
+    {% elif u.role == 'doctor' %}<input type="hidden" name="role" value="doctor">
+    {% else %}<label class="form-label" for="role">Роль</label><select class="form-select mb-3" name="role" id="role">
+      {% for key in ['patient', 'admin'] %}<option value="{{ key }}" {% if u.role == key %}selected{% endif %}>{{ ROLES[key] }}</option>{% endfor %}</select>{% endif %}
+    {{ field('full_name', 'ФИО', u.full_name, required=true) }}
+    <div class="row"><div class="col-md-6">{{ field('email', 'Email', u.email, 'email', true) }}</div>
+      <div class="col-md-6">{{ field('phone', 'Телефон', u.phone, 'tel') }}</div>
+      <div class="col-md-6">{{ field('iin', 'ИИН', u.iin) }}</div>
+      <div class="col-md-6">{{ field('birth_date', 'Дата рождения', u.birth_date, 'date') }}</div></div>
+    {{ field('password', 'Новый пароль (пусто — не менять)' if u.id else 'Пароль', '', 'password', not u.id) }}
+    {% if u.role == 'doctor' %}
+      <hr><div class="row"><div class="col-md-6">{{ field('specialization', 'Специальность', u.specialization, required=true) }}</div>
+        <div class="col-md-3">{{ field('cabinet', 'Кабинет', u.cabinet) }}</div>
+        <div class="col-md-3">{{ field('experience', 'Стаж, лет', u.experience, 'number') }}</div></div>
+      <label class="form-label" for="department_id">Отделение</label>
+      <select class="form-select mb-3" name="department_id" id="department_id" required><option value="">— выберите —</option>
+        {% for x in departments_list() %}<option value="{{ x.id }}" {% if x.id|string == u.department_id|string %}selected{% endif %}>{{ x.name }}</option>{% endfor %}</select>
+      {% for key, label in PROFILE_FIELDS.items() %}<label class="form-label" for="{{ key }}">{{ label }}</label>
+      <textarea class="form-control mb-3" rows="{{ 3 if key == 'career' else 1 }}" name="{{ key }}" id="{{ key }}">{{ u[key] or '' }}</textarea>{% endfor %}
+      <label class="form-label" for="about">О враче</label><textarea class="form-control mb-3" name="about" id="about">{{ u.about or '' }}</textarea>
+      {{ schedule_fields(u) }}
+    {% endif %}
+    <div class="form-check mb-3"><input class="form-check-input" type="checkbox" name="is_active" id="is_active" {% if u.is_active != 0 %}checked{% endif %}><label class="form-check-label" for="is_active">Активен (может входить в систему)</label></div>
+    <button class="btn btn-primary">Сохранить</button> <a class="btn btn-link" href="/admin/users">Назад</a>
+  </form>
+</div>
+{% endblock %}

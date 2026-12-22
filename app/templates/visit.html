@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<a href="/doctor?date={{ a.date }}">← К списку приёмов</a>
+<div class="row g-4 mt-1">
+  <div class="col-lg-7"><div class="panel">
+    <div class="d-flex justify-content-between"><h4>Приём {{ a.date|ru_date }} в {{ a.time }}</h4>{{ badge(a.status) }}</div>
+    <p><strong>{{ patient.full_name }}</strong><br>ИИН: {{ patient.iin or '—' }} · Дата рождения: {{ patient.birth_date|ru_date }} · {{ patient.phone }}</p>
+    <p>Жалобы: {{ a.reason or '—' }}</p>
+    <form method="post">{{ csrf_field(csrf) }}
+      <label class="form-label" for="diagnosis">Диагноз</label>
+      <textarea class="form-control mb-3" name="diagnosis" id="diagnosis" rows="3">{{ a.diagnosis }}</textarea>
+      <label class="form-label" for="treatment">Назначения и рекомендации</label>
+      <textarea class="form-control mb-3" name="treatment" id="treatment" rows="5">{{ a.treatment }}</textarea>
+      <label class="form-label" for="status">Статус</label>
+      <select class="form-select mb-3" name="status" id="status">
+        {% for key, s in STATUSES.items() %}<option value="{{ key }}" {% if key == a.status %}selected{% endif %}>{{ s[0] }}</option>{% endfor %}
+      </select>
+      <button class="btn btn-primary" {% if a.status == 'cancelled' %}disabled{% endif %}>Сохранить</button>
+    </form>
+  </div></div>
+  <div class="col-lg-5">{% if a.status != 'cancelled' %}<div class="panel mb-3"><h5>Выдать документ</h5>
+    <form method="post" action="/doctor/appointments/{{ a.id }}/record">{{ csrf_field(csrf) }}
+      <select class="form-select mb-3" name="kind" aria-label="Тип">{% for key, label in KINDS.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select>
+      {{ field('title', 'Название', '', required=true) }}
+      <label class="form-label" for="content">Содержание</label><textarea class="form-control mb-3" name="content" id="content" required></textarea>
+      {{ field('valid_to', 'Действует до (необязательно)', '', 'date') }}
+      <button class="btn btn-outline-primary">Добавить</button></form></div>{% endif %}
+    <h4>История пациента</h4>
+    {% for h in history %}<div class="panel mb-2"><strong>{{ h.date|ru_date }} — {{ h.specialization }}</strong><br><small>{{ h.doctor_name }}</small>
+      <div class="pre">Диагноз: {{ h.diagnosis or '—' }}</div><div class="pre">Назначения: {{ h.treatment or '—' }}</div></div>
+    {% else %}<p class="text-muted">Завершённых приёмов нет.</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

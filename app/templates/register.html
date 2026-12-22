@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel narrow">
+  <h3 class="mb-3">Регистрация пациента</h3>
+  <form method="post">{{ csrf_field(csrf) }}
+    {{ field('full_name', 'ФИО', data.full_name, required=true) }}
+    {{ field('iin', 'ИИН (12 цифр)', data.iin, required=true) }}
+    {{ field('birth_date', 'Дата рождения', data.birth_date, 'date', true) }}
+    {{ field('phone', 'Телефон', data.phone, 'tel', true) }}
+    {{ field('email', 'Email', data.email, 'email', true) }}
+    {{ field('password', 'Пароль (не менее 6 символов)', '', 'password', true) }}
+    <button class="btn btn-primary w-100">Зарегистрироваться</button>
+  </form>
+</div>
+{% endblock %}

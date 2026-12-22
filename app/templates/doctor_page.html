@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-4"><div class="panel text-center">
+    <img class="avatar big mb-3" src="/static/img/doctors/{{ doctor.photo }}" alt="">
+    <h3>{{ doctor.full_name }}</h3>
+    <p><span class="badge text-bg-secondary">{{ doctor.specialization }}</span>{% if doctor.rating %} <span class="badge text-bg-warning">★ {{ doctor.rating }}</span>{% endif %}</p>
+    <div class="text-start">
+      <p>Отделение: {{ doctor.department or '—' }}<br>Стаж: {{ doctor.experience }} лет<br>Кабинет: {{ doctor.cabinet or '—' }}</p>
+      <dl class="small">{% for key, label in PROFILE_FIELDS.items() %}{% if doctor[key] %}<dt>{{ label }}</dt><dd class="pre">{{ doctor[key] }}</dd>{% endif %}{% endfor %}</dl>
+      <p class="text-muted">{{ doctor.about }}</p>
+      <h6>График приёма</h6>
+      <div class="d-flex gap-1 mb-2">{% for day in WEEKDAYS %}<span class="badge {{ 'text-bg-success' if loop.index0|string in doctor.work_days.split(',') else 'text-bg-light' }}">{{ day }}</span>{% endfor %}</div>
+      <p>{{ doctor.start_time }}–{{ doctor.end_time }}, приём {{ doctor.slot_minutes }} мин</p>
+      {% if reviews %}<h6>Отзывы пациентов</h6>{% for r in reviews %}<div class="border-top py-1">{{ '★' * r.rating }} {{ r.comment }}</div>{% endfor %}{% endif %}
+    </div>
+  </div></div>
+  <div class="col-lg-8"><div class="panel">
+    <h4 class="mb-3">Выберите дату и время</h4>
+    <form method="post">
+      {{ csrf_field(csrf) }}<input type="hidden" name="date" value="{{ day }}">
+      {{ slot_picker(days, day, slots, '/doctors/' ~ doctor.id) }}
+      {% if user and user.role == 'patient' %}
+        {% if slots|selectattr(1, 'equalto', 'free')|list %}
+        <label class="form-label" for="reason">Причина обращения</label>
+        <textarea class="form-control mb-3" name="reason" id="reason" maxlength="500"></textarea>
+        <button class="btn btn-primary">Подтвердить запись</button>
+        {% endif %}
+      {% elif not user %}<a class="btn btn-primary" href="/login">Войдите, чтобы записаться</a>
+      {% else %}<p class="text-muted">Запись доступна только пациентам.</p>{% endif %}
+    </form>
+  </div></div>
+</div>
+<script>
+// Занятость обновляется сама каждые 5 секунд
+setInterval(async () => {
+  const res = await fetch('/api/doctors/{{ doctor.id }}/slots?date={{ day }}');
+  if (!res.ok) return;
+  const data = await res.json();
+  const names = {free: 'свободно', busy: 'занято', past: 'прошло'};
+  let changed = false;
+  document.querySelectorAll('.slot').forEach(el => {
+    const state = data[el.dataset.time];
+    if (!state || el.classList.contains(state)) return;
+    el.className = 'slot ' + state;
+    el.querySelector('small').textContent = names[state];
+    el.previousElementSibling.disabled = state !== 'free';
+    if (state !== 'free') el.previousElementSibling.checked = false;
+    changed = true;
+  });
+  if (changed) document.querySelectorAll('.slots').forEach(x => x.title = 'Расписание обновлено');
+}, 5000);
+</script>
+{% endblock %}

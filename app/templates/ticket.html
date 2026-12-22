@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel narrow ticket text-center">
+  <h4>🏥 МедЦентр</h4><p class="mb-1">Талон на приём</p>
+  <div class="display-4 fw-bold text-primary">№ {{ a.id }}</div>
+  <hr>
+  <p class="fs-5 mb-1">{{ a.date|ru_date }} в {{ a.time }}</p>
+  <p>{{ a.doctor_name }}<br>{{ a.specialization }}, кабинет {{ a.cabinet or '—' }}</p>
+  <p>Пациент: {{ a.patient_name }}</p>
+  <small class="text-muted">Придите за 10 минут до приёма.</small>
+  <button class="btn btn-primary w-100 mt-3 d-print-none" onclick="print()">Распечатать / сохранить в PDF</button>
+</div>
+{% endblock %}

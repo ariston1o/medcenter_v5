@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel">
+  <h3 class="mb-3">{{ 'Запись №' ~ a.id if a.id else 'Новая запись' }}</h3>
+  <form method="post">{{ csrf_field(csrf) }}
+    <label class="form-label" for="patient_id">Пациент</label>
+    <select class="form-select mb-3" name="patient_id" id="patient_id" required><option value="">— выберите —</option>
+      {% for p in patients %}<option value="{{ p.id }}" {% if p.id|string == a.patient_id|string %}selected{% endif %}>{{ p.full_name }} {{ p.iin }}</option>{% endfor %}</select>
+    <label class="form-label" for="doctor_id">Врач</label>
+    <select class="form-select mb-3" name="doctor_id" id="doctor_id" required><option value="">— выберите —</option>
+      {% for d in doctors %}<option value="{{ d.id }}" {% if d.id|string == a.doctor_id|string %}selected{% endif %}>{{ d.full_name }} — {{ d.specialization }}</option>{% endfor %}</select>
+    <div class="row"><div class="col-md-4">{{ field('date', 'Дата', a.date, 'date', true) }}</div>
+      <div class="col-md-4">{{ field('time', 'Время', a.time, 'time', true) }}</div>
+      <div class="col-md-4"><label class="form-label" for="status">Статус</label><select class="form-select mb-3" name="status" id="status">
+        {% for key, s in STATUSES.items() %}<option value="{{ key }}" {% if key == a.status %}selected{% endif %}>{{ s[0] }}</option>{% endfor %}</select></div></div>
+    {% for key, label in [('reason', 'Жалобы'), ('diagnosis', 'Диагноз'), ('treatment', 'Назначения')] %}
+    <label class="form-label" for="{{ key }}">{{ label }}</label><textarea class="form-control mb-3" name="{{ key }}" id="{{ key }}">{{ a[key] or '' }}</textarea>
+    {% endfor %}
+    <button class="btn btn-primary">Сохранить</button> <a class="btn btn-link" href="/admin/appointments">Назад</a>
+  </form>
+</div>
+{% endblock %}
